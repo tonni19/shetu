@@ -17,9 +17,10 @@ from typing import Literal, Protocol
 
 from app.ai.schemas import GatewayError
 
-DEFAULT_REPLAY_FIXTURE = (
-    Path(__file__).parent / "fixtures" / "replay" / "banglish_credit_pre_meeting.json"
-)
+DEFAULT_REPLAY_DIR = Path(__file__).parent / "fixtures" / "replay"
+
+# One file inside DEFAULT_REPLAY_DIR. Kept as its own name so tests can point at a single fixture.
+DEFAULT_REPLAY_FIXTURE = DEFAULT_REPLAY_DIR / "banglish_credit_pre_meeting.json"
 
 
 class ModelAdapter(Protocol):
@@ -43,12 +44,29 @@ class ReplayAdapter:
 
     Fixture format: {"label": "...", "entries": [{"match": "<text>", "reply": {...}}]}. The first entry
     whose "match" text appears in the user prompt is used.
+
+    `fixture_path` may be one JSON file, or a folder: a folder means every *.json file in it, in
+    alphabetical order. The default is the whole replay folder, so each new fixture file is picked up
+    without a code change.
+    AI NOTE: because the first match wins, a "match" text must be specific to one interview (a phrase
+    the employee typed). A phrase that appears in two interviews would always return the first one.
     """
 
     mode: Literal["replay", "live"] = "replay"
 
-    def __init__(self, fixture_path: Path = DEFAULT_REPLAY_FIXTURE) -> None:
+    def __init__(self, fixture_path: Path = DEFAULT_REPLAY_DIR) -> None:
         self._fixture_path = fixture_path
+
+    def _read_entries(self) -> list[dict]:
+        """Read the recorded entries from the file, or from every *.json file in the folder."""
+        if self._fixture_path.is_dir():
+            files = sorted(self._fixture_path.glob("*.json"))
+        else:
+            files = [self._fixture_path]
+        entries: list[dict] = []
+        for file in files:
+            entries.extend(json.loads(file.read_text(encoding="utf-8"))["entries"])
+        return entries
 
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         """Return the recorded reply whose "match" text is in `user_prompt`, as JSON text.
@@ -58,8 +76,7 @@ class ReplayAdapter:
         unknown question must fail loudly, not pass with made-up data.
         """
         try:
-            fixture = json.loads(self._fixture_path.read_text(encoding="utf-8"))
-            entries = fixture["entries"]
+            entries = self._read_entries()
         except (OSError, ValueError, KeyError) as error:
             raise GatewayError(
                 "replay_unavailable", "The recorded replies could not be read."
