@@ -11,11 +11,13 @@
 
 import type { ReactNode } from "react";
 
+import { Icon } from "./Icon";
+
 export type StatusTone = "loading" | "error" | "denied";
 
 /**
  * Show a centred panel with a `title`, an optional longer `children` explanation and optional
- * `actions` (buttons or links). `testId` lets the Selenium flows (Nazha, planned) find the panel.
+ * `actions` (buttons or links). `testId` lets the Selenium flows (Nazha, e2e/) find the panel.
  */
 export function StatusPanel({
   tone,
@@ -32,7 +34,13 @@ export function StatusPanel({
 }) {
   return (
     <section className={`status-panel status-${tone}`} role={tone === "loading" ? "status" : "alert"} data-testid={testId}>
-      {tone === "loading" && <span className="spinner" aria-hidden="true" />}
+      {tone === "loading" ? (
+        <span className="spinner" aria-hidden="true" />
+      ) : (
+        <span className="status-icon" aria-hidden="true">
+          <Icon name="alert-triangle" size={20} />
+        </span>
+      )}
       <h1 className="status-title">{title}</h1>
       {children !== undefined && <div className="status-body">{children}</div>}
       {actions !== undefined && <div className="status-actions">{actions}</div>}

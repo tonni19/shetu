@@ -65,8 +65,9 @@ src/
   pages/SignInPage.tsx  sign-in form and demo accounts
   pages/CaseListPage.tsx  the cases this person may read (GET /api/cases)
   pages/CasePage.tsx    one leave case with its Role Map, and its error screens
-  components/           AppShell, DutyCard, StageSteps, StatusPanel, BridgeMark
+  components/           AppShell, Bridge, DutyCard, StageDots, StatusPanel, ArchLogo, Icon, ui (Panel, Badge, Avatar)
+  stages.ts             the three stages (Map, Hold, Fit) and which one is current
   demoAccounts.ts       the seeded demo accounts (copy of backend/app/seed.py)
   format.ts             dates and day counts, computed by code
-  styles.css            the Shetu look (tokens shared with docs/learn/index.html)
+  styles.css            the Shetu look, plain CSS, after the Congress build (shetu-congress)
 ```

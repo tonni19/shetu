@@ -4,7 +4,7 @@
 //              never by the AI (AGENTS.md rule 3).
 // OWNER:       Tonni (board row T2)
 // DEPENDS ON:  nothing (plain functions)
-// USED BY:     src/pages/CasePage.tsx
+// USED BY:     src/pages/CasePage.tsx, src/pages/CaseListPage.tsx
 // STATUS:      REAL
 // DATA:        No data lives here.
 // AI NOTE:     Never use `new Date("2027-01-10")` for display. JavaScript reads that as midnight
@@ -46,6 +46,11 @@ export function inclusiveDays(startIso: string, endIso: string): number | null {
   const end = parseIsoDate(endIso);
   if (start === null || end === null || end < start) return null;
   return Math.round((end - start) / DAY_MS) + 1;
+}
+
+/** Whole weeks a leave of `days` days covers, rounded up, for example 84 days is 12 weeks. */
+export function weeksFor(days: number): number {
+  return Math.max(1, Math.ceil(days / 7));
 }
 
 /** "1 duty", "2 duties": simple English plurals for counts shown on screen. */
