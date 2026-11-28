@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-11-28, after pull requests #2 to #31: the backend (T1), evidence rules and CI (T4), synthetic cases (T7), AI gateway in replay mode (T3) and the frontend skeleton (T2) are merged; the interview route (T5) is built and in review. **Thursday 26 November 2026 is the final date for the 10 to 15% progress presentation (online, every member present).** The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-11-28, after pull requests #2 to #36: the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) are all merged. **Thursday 26 November 2026 is the final date for the 10 to 15% progress presentation (online, every member present).** The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
 
 ## Milestones
 
@@ -33,10 +33,8 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 
 | Board row | What | Who | Where |
 |---|---|---|---|
-| T5 | Interview route and confirm or dismiss route (replay mode) | Maruf | pull request in review, branch `feature/t5-interview-route` |
-| T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | Issue #30 |
-| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss (needs T5) | Tonni | not started |
-| T9 | Selenium E2E browser test suite (`e2e/`) | Nazha | pull request in review, branch `feature/selenium-e2e` |
+| T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | not started on GitHub (optional for the 29 November presentation) |
+| T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | Issue #30, no pull request yet (optional for the presentation) |
 
 ## Next up
 
@@ -93,6 +91,11 @@ This list lags by one: the pull request that updates this file cannot list itsel
 | #27 | R1 and R2 explanation in the author's own words | NazhaTarannum | SpicyFalcon619 |
 | #29 | Display names on a case and the case list route (T1 follow-up) | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19 |
 | #31 | Frontend skeleton: sign-in, case list and case page (T2; Issue #28); decision 32 | tonni19 | SpicyFalcon619, approved by SpicyFalcon619 |
+| #32 | Interview route and confirm or dismiss route (T5), replay mode | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19 |
+| #33 | Refresh-your-setup-after-pulling rule and a request for every member; decision 33 | SpicyFalcon619 (commits by Ahmad Maruf Hossain) | tonni19 |
+| #34 | Rule R1: ignore case and require 3 words (T4) | NazhaTarannum | SpicyFalcon619 |
+| #35 | Selenium end-to-end browser tests (T9) | NazhaTarannum | SpicyFalcon619 |
+| #36 | Frontend restyle in the Congress look (T2); decision 34 | tonni19 | SpicyFalcon619 |
 
 ## Things every assistant should know right now
 
