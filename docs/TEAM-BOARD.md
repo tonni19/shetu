@@ -53,6 +53,7 @@ Target: the 10 to 15% progress presentation on **Thursday 26 November 2026**. ID
 | T5 | Interview route: employee reply goes through the gateway, the rules, then SQLite; one audit event on confirm | Maruf | In review (PR for T5; replay mode) | T1, T3, T4 | `POST /api/cases/{id}/interview/reply` | |
 | T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | Not started | T2, T5 (stub until merged) | The employee MAP screen | |
 | T7 | First three synthetic cases with answer keys | Nazha | Done (merged, PR #24) | nothing | `eval/cases/` (English, Banglish, Bangla) + `eval/loader.py` & tests | branch `feature/t7-synthetic-cases` |
+| T9 | Selenium end-to-end browser test suite for sign-in, Role Map view, 403 enforcement, and sign-out | Nazha | In review (branch `feature/selenium-e2e`; 5 browser tests pass) | T1, T2 | `e2e/conftest.py` & `e2e/test_user_flows.py` (`python -m pytest e2e -v`) | branch `feature/selenium-e2e` |
 
 When a row needs more than the Thursday scope, add it below with the next free ID.
 
@@ -106,6 +107,9 @@ Append only; newest at the bottom. One line each: date, who to who, what is now 
 | 2026-11-26 | Maruf | Mahadi | T5 calls your `extract_duties` for real and maps `GatewayError` to 422 (`bad_input`), 502 (`invalid_reply`, `unknown_source_line`, `replay_*`) and 503 (`live_not_configured`, `bad_mode`). Case-1 and case-2 now have jd-1 to jd-4 in the database; jd-3 is the line your fixture cites. For T8: the job description lines come from the `job_description_lines` table. |
 | 2026-11-26 | Maruf | Nazha | T5 calls your R1 on every "said" duty (a failed quote downgrades it to "suggested") and R2 for `fact_count`. Your two ideas for R1 (ignore case, minimum length) would change what the route accepts; please tell me the numbers you agree with Mahadi before you change it. |
 
+| 2026-11-28 | Nazha | Maruf, Mahadi | Hardened R1 (`check_quote` in `backend/app/rules/evidence.py`) with `.casefold()` and `MIN_QUOTE_WORDS = 3` plus two unit tests in `backend/tests/test_evidence.py` (82 tests pass). |
+
 ## Known conflicts and open questions
 
 - None recorded. Add a line here when two parts disagree (for example two people need different shapes for the same data), with who has to decide.
+| 2026-11-28 | Nazha | Tonni, Maruf | T9 Selenium E2E browser suite added in `e2e/` (`python -m pytest e2e -v`, 5 passing flows against live Vite + FastAPI) on `feature/selenium-e2e`. |
