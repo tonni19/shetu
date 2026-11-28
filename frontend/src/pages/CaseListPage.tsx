@@ -1,8 +1,9 @@
 // FILE:        frontend/src/pages/CaseListPage.tsx
 // PURPOSE:     The first page after sign-in: the leave cases the signed-in person may read, from
-//              GET /api/cases, each linking to its case page.
+//              GET /api/cases, as a table. Each row shows who is on leave, the dates, where the case
+//              stands on the bridge (Map, Hold, Fit) and who manages it, and links to the case page.
 // OWNER:       Tonni (board row T2)
-// DEPENDS ON:  src/api/client.ts (listCases); src/session.tsx; the route in
+// DEPENDS ON:  src/api/client.ts (listCases); src/session.tsx; src/stages.ts; the route in
 //              backend/app/routes/cases.py (Maruf, T1, added in PR #29)
 // USED BY:     src/App.tsx (route "/", inside SignedInLayout)
 // STATUS:      REAL
@@ -12,20 +13,25 @@
 // CONTRACT:    docs/API-CONTRACT.md section 2, "List my cases" (CaseSummary rows, no duties).
 // AI NOTE:     This lists leave cases, one per absence, not people's work. Do not add sorting by
 //              workload, scores or anything that ranks people (AGENTS.md rules 6 and 12).
-//              An empty list is normal (a cover colleague today), not an error.
+//              An empty list is normal (a cover colleague today), not an error. The table follows the
+//              Congress leaves table (shetu-congress, apps/web leaves-table.tsx). Below 720px each
+//              row becomes a stacked card (see styles.css). Keep the Selenium hooks (data-testid
+//              "case-card-<id>" on the row link, "cases-empty", "case-list") used by e2e/ (Nazha).
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { ApiError, listCases } from "../api/client";
-import type { CaseSummary, Stage, User } from "../api/types";
+import type { CaseSummary, User } from "../api/types";
+import { Icon } from "../components/Icon";
+import { StageDots } from "../components/StageDots";
 import { StatusPanel } from "../components/StatusPanel";
-import { formatDate, inclusiveDays, plural } from "../format";
+import { Avatar, Badge, Empty, PageHeader, Panel } from "../components/ui";
+import { formatDate, inclusiveDays, plural, weeksFor } from "../format";
 import { useSession, useSignedInUser } from "../session";
+import { currentStage, stagesFor } from "../stages";
 
 type Load = { status: "loading" } | { status: "loaded"; cases: CaseSummary[] } | { status: "failed"; error: ApiError };
-
-const STAGE_NAME: Record<Stage, string> = { map: "Map", hold: "Hold", fit: "Fit" };
 
 /** Load the signed-in person's cases and show them, an empty message, or an error panel. */
 export function CaseListPage() {
@@ -75,28 +81,18 @@ export function CaseListPage() {
 
   const { cases } = load;
   return (
-    <section className="case-list" aria-labelledby="cases-title" data-testid="case-list">
-      <p className="eyebrow">Shetu</p>
-      <h1 id="cases-title" className="case-title">
-        {user.role === "employee" ? "Your leave case" : "Leave cases"}
-      </h1>
-      <p className="muted case-list-lede">{listIntro(user, cases.length)}</p>
-
-      {cases.length === 0 ? (
-        <p className="empty" data-testid="cases-empty">
-          There are no leave cases for you to see. A cover colleague will see the duties they hold here once cover
-          plans exist.
-        </p>
-      ) : (
-        <ul className="case-cards">
-          {cases.map((summary) => (
-            <li key={summary.id}>
-              <CaseCard summary={summary} user={user} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <div className="stack" data-testid="case-list">
+      <PageHeader title={user.role === "employee" ? "Your leave case" : "Leave cases"} description={listIntro(user, cases.length)} />
+      <Panel>
+        {cases.length === 0 ? (
+          <Empty title="Nothing to show yet" testId="cases-empty">
+            There are no leave cases for you to see. A cover colleague will see the duties they hold here once cover plans exist.
+          </Empty>
+        ) : (
+          <CaseTable cases={cases} user={user} />
+        )}
+      </Panel>
+    </div>
   );
 }
 
@@ -115,23 +111,72 @@ function listIntro(user: User, count: number): string {
   }
 }
 
-/** One case as a link card: who is on leave, when, the stage, and who manages it. */
-function CaseCard({ summary, user }: { summary: CaseSummary; user: User }) {
-  const days = inclusiveDays(summary.leave_start, summary.leave_end);
-  const isOwn = summary.employee_id === user.id;
+/** The table of cases. Every row is one link, so the whole row is clickable and one tab stop. */
+function CaseTable({ cases, user }: { cases: CaseSummary[]; user: User }) {
   return (
-    <Link to={`/cases/${encodeURIComponent(summary.id)}`} className="case-card" data-testid={`case-card-${summary.id}`}>
-      <span className="case-card-top">
-        <span className="case-card-name">{isOwn ? "Your leave" : summary.employee_name}</span>
-        <span className="stage-chip">{STAGE_NAME[summary.stage]}</span>
-      </span>
-      <span className="case-card-dates">
-        {formatDate(summary.leave_start)} to {formatDate(summary.leave_end)}
-        {days !== null && <span className="muted"> · {plural(days, "day", "days")}</span>}
-      </span>
-      <span className="case-card-meta">
-        Manager: {summary.manager_id === user.id ? "you" : summary.manager_name} · <span className="mono">{summary.id}</span>
-      </span>
-    </Link>
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col">Employee</th>
+            <th scope="col">Leave</th>
+            <th scope="col">Progress</th>
+            <th scope="col">Now</th>
+            <th scope="col">Manager</th>
+            <th scope="col" className="table-open">
+              <span className="sr-only">Open</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {cases.map((summary) => (
+            <CaseRow key={summary.id} summary={summary} user={user} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** One case row: who is on leave, when, where it stands, and who manages it. */
+function CaseRow({ summary, user }: { summary: CaseSummary; user: User }) {
+  const days = inclusiveDays(summary.leave_start, summary.leave_end);
+  const stages = stagesFor(summary.stage);
+  const now = currentStage(stages);
+  const isOwn = summary.employee_id === user.id;
+  const managerIsYou = summary.manager_id === user.id;
+
+  return (
+    <tr className="table-row">
+      <td data-label="Employee">
+        <Link to={`/cases/${encodeURIComponent(summary.id)}`} className="row-link" data-testid={`case-card-${summary.id}`}>
+          <Avatar name={summary.employee_name} />
+          <span className="row-person">
+            <span className="row-name">{isOwn ? `${summary.employee_name} (you)` : summary.employee_name}</span>
+            <span className="row-sub">
+              Case <span className="mono">{summary.id}</span>
+            </span>
+          </span>
+        </Link>
+      </td>
+      <td data-label="Leave">
+        <span className="row-strong">
+          {formatDate(summary.leave_start)} to {formatDate(summary.leave_end)}
+        </span>
+        {days !== null && <span className="row-sub">{`${plural(weeksFor(days), "week", "weeks")} · ${plural(days, "day", "days")}`}</span>}
+      </td>
+      <td data-label="Progress">
+        <StageDots stages={stages} />
+      </td>
+      <td data-label="Now">
+        <Badge tone="neutral">{now.name}</Badge> <span className="row-sub-inline">{now.when}</span>
+      </td>
+      <td data-label="Manager" className="row-manager">
+        {managerIsYou ? "You" : summary.manager_name}
+      </td>
+      <td className="table-open" aria-hidden="true">
+        <Icon name="chevron-right" className="row-chevron" />
+      </td>
+    </tr>
   );
 }

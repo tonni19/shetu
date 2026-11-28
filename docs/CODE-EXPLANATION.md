@@ -215,7 +215,7 @@ A React app, written in TypeScript and served by Vite. A synthetic person signs 
 All of it is ordinary code. The screens show what the backend sends. The AI's work (the gateway, T3) will reach the screens through the interview route (T5) and the interview screen (T6). Even then the browser never calls a model: every model call goes through the backend gateway (`AGENTS.md` rule 10).
 
 ### Words to know
-- **Component:** a function that returns part of the screen (`DutyCard`, `StageSteps`).
+- **Component:** a function that returns part of the screen (`DutyCard`, `Bridge`).
 - **State:** a value a component remembers between drawings (`useState`), for example "loading" or "loaded".
 - **Effect:** code that runs after drawing (`useEffect`); we use it to fetch the case.
 - **Context:** a value shared with every component below it, without passing it by hand. We use it for the signed-in user (`SessionProvider`).
@@ -234,7 +234,7 @@ All of it is ordinary code. The screens show what the backend sends. The AI's wo
 
 ### Known limits (on purpose, for now)
 - **No automated frontend tests yet.** Vitest is proposed in the Issue for T2. Selenium flows are planned (Nazha).
-- **The font:** the app asks for Plus Jakarta Sans and falls back to Segoe UI when it is not installed. Shipping the font file with the app is a possible follow-up.
+- **The look (Congress style):** the screens follow the Congress build (shetu-congress): paper background, white panels with thin borders, crimson brand colour, a sidebar, a table of cases and the bridge (an arch over a deck with Map, Hold and Fit as tabs). It is plain CSS in `styles.css`; the icons are Lucide shapes copied into `Icon.tsx`. Evidence badges: Said is green, Documented is gold, Suggested is crimson. The font (Plus Jakarta Sans, Hind Siliguri for Bangla) loads from Google Fonts through a link in `index.html` and falls back to the system font. The server decides the stage; `stages.ts` only maps it to the bridge. Hold and Fit say they are not built yet.
 
 ---
 

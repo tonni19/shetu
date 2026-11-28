@@ -1,3 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- frontend/public/shetu-mark.svg: the Shetu bridge mark (same shape as the logo in docs/learn/index.html). Owner: Tonni (T2). -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 200 100"><rect x="0" y="-10" width="200" height="100" rx="18" fill="#F8F4EC"/><line x1="30.0" y1="47.4" x2="30.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="50.0" y1="36.4" x2="50.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="70.0" y1="29.1" x2="70.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="90.0" y1="25.5" x2="90.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="110.0" y1="25.5" x2="110.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="130.0" y1="29.1" x2="130.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="150.0" y1="36.4" x2="150.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="170.0" y1="47.4" x2="170.0" y2="62" stroke="#F2B8C3" stroke-width="2.2"/><line x1="2" y1="62" x2="198" y2="62" stroke="#222023" stroke-width="3.6" stroke-linecap="round"/><path d="M10 62 Q100 -12 190 62" fill="none" stroke="#BF092F" stroke-width="4.2" stroke-linecap="round"/><circle cx="190" cy="62" r="5.5" fill="#BF092F"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#BF092F"/>
+  <g transform="translate(0 -4)">
+    <path d="M24 31.5V40M32 29V40M40 31.5V40" stroke="#E58C9D" stroke-width="2.6"/>
+    <path d="M13 40 Q32 10 51 40" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M9 42.5H49" stroke="#F9DFE4" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="52" cy="42.5" r="4.6" fill="#FFFFFF"/>
+  </g>
+</svg>
