@@ -1422,6 +1422,15 @@ a {
 
   .signin-main {
     overflow-y: auto;
+    /* Centering with align-items: center cuts off the top of a form that is taller than the
+       window (the top sits above the scroll start, so it cannot be reached). Let the box centre
+       itself with auto margins instead: they centre when there is room and fall back to the top
+       when there is not. */
+    align-items: flex-start;
+  }
+
+  .signin-box {
+    margin-block: auto;
   }
 
   .signin-mobile-brand {
