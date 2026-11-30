@@ -84,8 +84,9 @@ It returns `True` only if the quote appears inside at least one reply the employ
 
 How it works:
 1. It rejects an empty or whitespace-only quote, and an empty list of turns.
-2. It normalises both the quote and each reply. Unicode is converted to NFC, and runs of spaces, tabs and line breaks are collapsed to one space.
-3. It checks whether the normalised quote is inside any normalised reply.
+2. It normalises both the quote and each reply: Unicode is converted to NFC, runs of spaces, tabs and line breaks are collapsed to one space, and `.casefold()` is applied so case differences in English or Banglish do not cause false mismatches.
+3. It requires at least `MIN_QUOTE_WORDS = 3` words in the normalised quote so a stray single word like `"kori"` cannot pass on its own.
+4. It checks whether the normalised quote is inside any normalised reply.
 
 **Why only `employee` turns?** The assistant's own questions and the job description also contain words. If they were allowed, the AI could "prove" a quote by pointing at its own text. Evidence has to come from the person.
 
@@ -181,3 +182,117 @@ The interview route (Maruf, T5) is planned to run R1 on each duty the AI extract
 - *What stops the AI inventing a quote?* The gateway rejects a `said` duty with no quote. The route then runs rule R1, which checks that the quote really appears in what the employee typed.
 - *What if the model returns rubbish?* The gateway raises `GatewayError("invalid_reply")` and nothing from the reply is kept.
 - *How would you add a real model?* Write one more adapter in `adapters.py` that sets `mode = "live"`. Nothing else changes, because validation is in the gateway.
+
+---
+
+## Frontend skeleton (board row T2, owner: Tonni)
+
+Added 2026-11-25. Folder: `frontend/`. How to run it: `frontend/README.md`.
+
+### What it does
+A React app, written in TypeScript and served by Vite. A synthetic person signs in and sees the leave cases they may read (`GET /api/cases`). Opening one reads it from the real backend (`GET /api/cases/{id}`) and shows the names, its leave dates, its stage (Map, Hold, Fit) and its Role Map: every duty with its evidence and its confirmation. It reads only; confirming and dismissing duties come with the interview screen (T6). No AI runs in the browser.
+
+### The files, and why each exists
+
+| File | Job | One line to remember |
+|---|---|---|
+| `vite.config.ts` | Dev server and the **proxy** to the backend | One address for the browser, so the cookie just works |
+| `src/api/types.ts` | The contract's shapes (`Case`, `Duty`, `User`) as TypeScript types | The checker refuses a field that does not exist, or a forgotten null |
+| `src/api/client.ts` | The only place that calls `fetch` | Every failure becomes one `ApiError` with `{code, detail}` |
+| `src/session.tsx` | Who is signed in, for the whole app | Asks the server (`GET /api/me`); stores nothing in the browser |
+| `src/App.tsx` | The routes and the sign-in guard | Signed out? Go to `/sign-in`, then come back |
+| `src/pages/SignInPage.tsx` | Sign-in form and demo-account buttons | Both use the real `POST /api/login` |
+| `src/pages/CaseListPage.tsx` | The cases this person may read | The server chooses the list; a colleague's is empty |
+| `src/pages/CasePage.tsx` | One case, or the right error screen | 401 sign in again, 403 not allowed, 404 not found |
+| `src/components/DutyCard.tsx` | One duty: evidence and confirmation, kept apart | "Suggested" is worded as a question |
+| `src/format.ts` | Dates in words and the number of leave days | Computed by code, the same on every laptop |
+| `src/styles.css` | The Shetu look | Same colours and font as the learning guide |
+
+### How one request travels: the employee opens their case
+1. The browser loads `http://localhost:5173`. `src/session.tsx` calls `GET /api/me`. Vite's proxy forwards it to the backend on port 8000.
+2. Nobody is signed in yet, so the backend answers **401**. The guard in `src/App.tsx` sends the browser to `/sign-in` and remembers the page it wanted.
+3. The person clicks "Nusrat Jahan". The app sends `POST /api/login` with the user id and the demo password. The backend checks the password hash and answers with the user, and sets a **signed, HttpOnly session cookie**. The browser keeps the cookie; JavaScript cannot read it.
+4. The app goes to `/`. `src/pages/CaseListPage.tsx` calls `GET /api/cases`, and the server answers with only the cases this person may read (for the employee, their own). Clicking a case goes to `/cases/case-1`, and `src/pages/CasePage.tsx` calls `GET /api/cases/case-1`. The browser sends the cookie with every call automatically.
+5. The backend checks the cookie, then `can_read_case` (the employee, the manager and HR may read). It answers with the case as JSON in the shape of `CaseOut`.
+6. The page draws it. `src/format.ts` turns `2027-01-10` into "10 January 2027" and counts the days (both ends included). Each duty goes to `DutyCard`.
+
+### Which parts are AI and which are ordinary code
+All of it is ordinary code. The screens show what the backend sends. The AI's work (the gateway, T3) will reach the screens through the interview route (T5) and the interview screen (T6). Even then the browser never calls a model: every model call goes through the backend gateway (`AGENTS.md` rule 10).
+
+### Words to know
+- **Component:** a function that returns part of the screen (`DutyCard`, `Bridge`).
+- **State:** a value a component remembers between drawings (`useState`), for example "loading" or "loaded".
+- **Effect:** code that runs after drawing (`useEffect`); we use it to fetch the case.
+- **Context:** a value shared with every component below it, without passing it by hand. We use it for the signed-in user (`SessionProvider`).
+- **Route:** which page belongs to which address (`/cases/:caseId`).
+- **Proxy:** Vite forwards `/api` calls to the backend, so the browser sees one site.
+- **TypeScript type:** a description of a value's shape. The checker (`npm run typecheck`) compares the code with it before the app runs.
+
+### What an instructor might ask, and the answer
+- *Why TypeScript?* The screens and the API must agree on every field. `src/api/types.ts` copies the contract. If a screen uses a field that does not exist, such as a reason for leave, or forgets that `hours_per_week` can be `null`, `npm run typecheck` fails before anyone runs the app. We tried this on purpose, and both mistakes were caught.
+- *Where is the password or session stored in the browser?* Nowhere that JavaScript can reach. The server keeps the session in a signed, HttpOnly cookie. The app uses no localStorage or sessionStorage.
+- *What stops a cover colleague from seeing a case?* The server. Their list from `GET /api/cases` is empty, and if they type a case address, `GET /api/cases/{id}` answers 403. The page only reports what the server decided. Hiding a button is not security (`AGENTS.md` rule 9).
+- *Why does "suggested" look different?* It is an AI guess. It is shown as a question, in amber with a dashed border, and it does not count until the employee confirms it (rule R2).
+- *Why "Unknown" and not 0 hours?* Unknown stays unknown until a person fills it in; the AI never guesses it.
+- *Why compute the number of days in code?* Dates are computed by code, never by the model (`AGENTS.md` rule 3). The code reads the year, month and day itself, because JavaScript's default date parsing can show the day before in some time zones.
+- *How was it tested?* With the type checker, a production build, and a browser run of each flow against the real backend: sign-in, wrong password, the case list for each role, the case, 403, 404, sign-out, an expired session, phone width. The browser run found a bug: after a deliberate sign-out, the next person was sent to the previous person's last page. It is fixed. The checks are listed in the worklog.
+
+### Known limits (on purpose, for now)
+- **No automated frontend tests yet.** Vitest is proposed in the Issue for T2. Selenium flows are planned (Nazha).
+- **The look (Congress style):** the screens follow the Congress build (shetu-congress): paper background, white panels with thin borders, crimson brand colour, a sidebar, a table of cases and the bridge (an arch over a deck with Map, Hold and Fit as tabs). It is plain CSS in `styles.css`; the icons are Lucide shapes copied into `Icon.tsx`. Evidence badges: Said is green, Documented is gold, Suggested is crimson. The font (Plus Jakarta Sans, Hind Siliguri for Bangla) loads from Google Fonts through a link in `index.html` and falls back to the system font. The server decides the stage; `stages.ts` only maps it to the bridge. Hold and Fit say they are not built yet.
+
+---
+
+## The interview route (board row T5, owner: Maruf)
+
+Added 2026-11-26. Code: `backend/app/routes/interview.py`. Tests: `backend/tests/test_interview.py` (20). This is where the three parts meet: **Mahadi's AI gateway proposes, Nazha's rules check, and the employee decides.**
+
+### What it does
+Two routes, both only for the employee of the case:
+- `POST /api/cases/{id}/interview/reply`: the browser sends the conversation so far. The route returns the next question and the Role Map (every duty of the case, each with its evidence).
+- `PATCH /api/cases/{id}/duties/{duty_id}`: the employee confirms or dismisses one duty. Each decision writes one audit event.
+
+### How one reply travels
+1. **Who is asking?** `current_user` reads the signed cookie. The route then checks the user is *the employee of this case*. A manager, HR or a colleague gets **403**, even though they may read the case.
+2. **The job description.** The route loads the case's numbered job description lines from the database (`jd-1`, `jd-2`, ...).
+3. **The AI proposes.** It calls `gateway.extract_duties(turns, lines)`. The gateway validates the answer's shape and returns *drafts*, or raises `GatewayError`. Today this is a recorded **replay**, so the response says `mode: "replay"`.
+4. **Rule R1 checks.** For every duty marked "said", `check_quote` asks: are these exact words in something the *employee* typed? If not, the duty is not trusted: it becomes "suggested" (a question) and its title goes into `downgraded`.
+5. **Saved as pending.** New duties are stored with `confirmation: "pending"`. A duty with the same title is not stored twice. A duty the employee already confirmed or dismissed is never changed or brought back. The raw interview text is **not stored**: only the verified quote, inside its duty.
+6. **Rule R2 counts.** `counts_as_fact` decides which duties count as facts. A "suggested" duty only counts after the employee confirms it. The response carries `fact_count`.
+7. **The employee decides.** Confirming a duty sets `confirmation: "confirmed"` and writes an `AuditEvent` (who, what, when). Nothing becomes a fact on its own.
+
+### AI or ordinary code?
+Only step 3 is AI (and today even that is a recording). Steps 1, 2, 4, 5, 6 and 7 are ordinary code. That is the whole product idea: **AI proposes, rules check, people decide.**
+
+### Why it is built this way (questions an instructor may ask)
+- *Why not trust the model's quote?* A model can invent a quote. R1 checks it against the employee's real words, and a failure downgrades the duty instead of hiding it, so nothing silently disappears and nothing false is trusted.
+- *Why doesn't the route store the conversation?* It is sensitive and not needed: only the evidence behind each duty is kept (privacy by design).
+- *Why can a manager not answer for the employee?* The Role Map is the employee's own account of their job, and nothing counts until they confirm it.
+- *Why a 502 and not a 200 when the AI fails?* The caller must know no valid answer exists. The error says our own sentence, never the model's text.
+- *Why "replay"?* No hosted model is chosen yet. A recorded answer makes tests and demos repeatable, and the label stops it from being shown as live.
+- *How do you know it works?* 20 tests, and each rule was proved by breaking the code on purpose: removing R1, the employee check, the audit event or the de-duplication each made tests fail.
+
+### Words to know
+- **Draft duty:** what the model returns: a title, an evidence type, a quote or a source line. It is not yet a duty of the case.
+- **Downgrade:** a "said" duty with a failed quote becomes "suggested" (a question).
+- **Audit event:** a permanent record of one human decision. It never holds interview text.
+
+### Known limits (on purpose, for now)
+- Replay only: one recorded answer. A live model comes when the provider is chosen.
+- Each call re-reads the whole conversation; there is no "retry once" on a bad AI answer yet (the gateway's TODO).
+- The manager still sees every duty; showing only confirmed duties comes with the manager screen.
+- Cover assignments and the full audit log come later.
+
+---
+
+## Selenium end-to-end browser tests (`e2e/`, T9)
+
+**Author:** Nazha Tarannum Roza
+
+### What it is
+An automated browser test suite in `e2e/` (`conftest.py` and `test_user_flows.py`) that drives real Google Chrome through the React frontend (`http://localhost:5173`) and FastAPI backend (`http://127.0.0.1:8000`) on a fresh seeded SQLite database.
+
+### How it works
+1. `app_servers` in `e2e/conftest.py` runs `python -m app.seed` against a temporary SQLite file so tests never touch `backend/shetu.db`, then starts Uvicorn and Vite and polls `/healthz` until both respond.
+2. Each test receives a fresh Chrome instance (`driver` fixture) with clean cookies and clicks the real UI elements via Tonni's `data-testid` hooks (`demo-u-nusrat`, `case-card-case-1`, `case-page`, `duty-duty-1`, `case-forbidden`, `sign-out`).
+3. `pytest.ini` keeps `testpaths = backend/tests eval`, so fast unit/eval tests run without Chrome while `python -m pytest e2e -v` runs the full browser suite.
