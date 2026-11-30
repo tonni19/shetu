@@ -4,7 +4,7 @@ The current picture of the project. Keep it short: this is "where are we now", n
 
 **Update this file whenever the state of the project changes, not only when code changes.** The triggers and the routine are in `AGENTS.md`, section "Keep the project state current". If this file looks old, assume it is wrong and check GitHub.
 
-Last updated: 2026-11-28, after pull requests #2 to #36: the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) are all merged. **Thursday 26 November 2026 is the final date for the 10 to 15% progress presentation (online, every member present).** The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
+Last updated: 2026-11-30 (T8 put up for review), previously after pull requests #2 to #36: the backend (T1), the interview route (T5), evidence rules and CI (T4), synthetic cases (T7), the AI gateway in replay mode (T3), the frontend (T2, restyled) and the Selenium browser tests (T9) are all merged. **Thursday 26 November 2026 is the final date for the 10 to 15% progress presentation (online, every member present).** The [progress plan](UPDATE-1-PLAN.md) has the scope and the confirmed split of work (Tonni frontend and UI/UX, Maruf full stack, Mahadi AI, Nazha rules and quality); `docs/TEAM-BOARD.md` shows who is doing what now.
 
 ## Milestones
 
@@ -34,7 +34,7 @@ The learning guide is online at https://tonni19.github.io/shetu/ and in `docs/le
 | Board row | What | Who | Where |
 |---|---|---|---|
 | T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | not started on GitHub (optional for the 29 November presentation) |
-| T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | Issue #30, no pull request yet (optional for the presentation) |
+| T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | Issue #30, in review (replay only) |
 
 ## Next up
 

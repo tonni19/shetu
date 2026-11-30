@@ -3,7 +3,7 @@
 - Prepared by: Mohammad Mahadi Hasan, with an AI assistant
 - Branch: `feature/30-replay-cases`
 - Date: 2026-11-26
-- Depends on #25 (T3, the gateway). This branch starts from the T3 branch, so it can only be merged after #25.
+- Pull request opened: 2026-11-30. #25 (T3) is merged and `main` is merged into this branch.
 
 ## What was done
 - `backend/app/ai/fixtures/replay/synthetic_cases.json`: recorded replies for the three cases in `eval/cases/` (English, Banglish, Bangla).
@@ -19,7 +19,7 @@ The 26 November demo and the plan both need the gateway to work for Bangla, Engl
 Same flow as T3. The replay adapter picks the recorded reply whose "match" phrase appears in the prompt. The match phrase is a sentence the employee typed in that case, so each case selects its own reply.
 
 ## How it was tested
-`python -m pytest` from the repository root: 72 passed locally (Python 3.12). 60 were already there and 12 are new (three cases times four checks).
+`python -m pytest` from the repository root: 94 passed locally on 2026-11-30 (Python 3.12), after merging `main`. 12 of them are new (three cases times four checks). This includes Nazha's stricter rule R1 (3-word minimum, case ignored).
 
 ## Honest limit
 The recorded replies were written by hand from the same answer keys the tests compare against. A pass proves the plumbing (shapes, Bangla Unicode, evidence labels, rules R1 and R2). It does **not** measure whether a model finds the right duties. That needs a live model on cases it has not seen, and is not done.
@@ -38,4 +38,4 @@ The recorded replies were written by hand from the same answer keys the tests co
 None.
 
 ## AI assistance
-Claude Code wrote the fixtures, the adapter change and the tests, and ran them. Mohammad Mahadi Hasan chose the task. Recorded in `AI-USAGE.md` when this pull request is opened.
+Claude Code wrote the fixtures, the adapter change, the tests and the documents, and ran the tests. Mohammad Mahadi Hasan chose the task. Recorded in `AI-USAGE.md`.
