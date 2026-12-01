@@ -1,0 +1,83 @@
+{
+  "label": "REPLAY FIXTURE (synthetic): hand-written replies for the three cases in eval/cases/ (English, Banglish, Bangla). Not live model calls. They are written from the answer keys, so they test the gateway plumbing (schema, Unicode, evidence labels), not model quality.",
+  "entries": [
+    {
+      "match": "approve emergency courier dispatches whenever regional branches run out of receipt rolls",
+      "reply": {
+        "next_question": "Is there any other task that only you do, which a colleague would not know about?",
+        "duties": [
+          {
+            "title": "Reconcile daily POS cash receipts against bank deposit slips",
+            "evidence_type": "documented",
+            "quote": null,
+            "source_line_id": "jd-2"
+          },
+          {
+            "title": "Approve emergency courier dispatches for branch receipt rolls",
+            "evidence_type": "said",
+            "quote": "approve emergency courier dispatches whenever regional branches run out of receipt rolls",
+            "source_line_id": null
+          },
+          {
+            "title": "Prepare monthly branch petty-cash variance summary for regional audit",
+            "evidence_type": "suggested",
+            "quote": null,
+            "source_line_id": null
+          }
+        ]
+      }
+    },
+    {
+      "match": "prottek Robibar shokale server backup log check kore IT manager ke ekta status ping pathai",
+      "reply": {
+        "next_question": "Ar kono kaj ache ja shudhu apni kori, ar onno keu jane na?",
+        "duties": [
+          {
+            "title": "Provision laptop accounts and VPN credentials for newly onboarded staff",
+            "evidence_type": "documented",
+            "quote": null,
+            "source_line_id": "jd-1"
+          },
+          {
+            "title": "Verify Sunday morning server backup logs and send status update",
+            "evidence_type": "said",
+            "quote": "prottek Robibar shokale server backup log check kore IT manager ke ekta status ping pathai",
+            "source_line_id": null
+          },
+          {
+            "title": "Revoke departing staff SSO and shared mailbox access during offboarding",
+            "evidence_type": "suggested",
+            "quote": null,
+            "source_line_id": null
+          }
+        ]
+      }
+    },
+    {
+      "match": "প্রতি মাসের ২৫ তারিখে ইউটিলিটি বিলের পেমেন্ট ভাউচার প্রস্তুত করি",
+      "reply": {
+        "next_question": "আর কোনো কাজ আছে কি, যা শুধু আপনি করেন এবং অন্য কেউ জানে না?",
+        "duties": [
+          {
+            "title": "Verify vendor invoices against approved purchase orders",
+            "evidence_type": "documented",
+            "quote": null,
+            "source_line_id": "jd-2"
+          },
+          {
+            "title": "Prepare monthly utility bill payment vouchers on the 25th",
+            "evidence_type": "said",
+            "quote": "প্রতি মাসের ২৫ তারিখে ইউটিলিটি বিলের পেমেন্ট ভাউচার প্রস্তুত করি",
+            "source_line_id": null
+          },
+          {
+            "title": "Reconcile monthly bank charges and interest postings before ledger close",
+            "evidence_type": "suggested",
+            "quote": null,
+            "source_line_id": null
+          }
+        ]
+      }
+    }
+  ]
+}

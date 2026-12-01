@@ -171,7 +171,11 @@ The interview route (Maruf, T5) is planned to run R1 on each duty the AI extract
 
 **What it does not do.** It does not check that a quote is really in the employee's words. That is rule R1 (`check_quote`, Nazha, `backend/app/rules/evidence.py`), which the route calls. It does not store anything, and it does not decide whether a duty counts: a person confirms each one.
 
-**Not real yet.** There is no live adapter (provider not chosen), so every run is a labelled replay. The fixture has one recorded reply, for one Banglish answer.
+**Not real yet.** There is no live adapter (provider not chosen), so every run is a labelled replay.
+
+**The recorded replies (board rows T3 and T8).** They live in `backend/app/ai/fixtures/replay/`. The replay adapter reads every `*.json` file in that folder, so a new file is picked up without a code change. `banglish_credit_pre_meeting.json` has one reply for the Banglish demo answer. `synthetic_cases.json` has one reply for each of Nazha's three cases in `eval/cases/` (English, Banglish, Bangla). An entry is chosen by a phrase the employee typed, so a new interview with no recorded phrase fails with `replay_no_match`: the replay never makes up an answer.
+
+**What the case tests prove, and what they do not** (`backend/tests/test_gateway_cases.py`). Each case is run through `extract_duties` and checked against its answer key, rule R1 (every quote is really in the employee's words), rule R2 (only the right duties count as facts), and the language of the follow-up question. The replies were written by hand from those same answer keys, so a pass shows the plumbing works: the shapes, Bangla Unicode, the evidence labels and the rules. It does **not** show that a model would find these duties. That needs a live model on cases it has not seen.
 
 **Questions an instructor might ask.**
 - *Why a replay adapter?* Real models answer differently each time and need a key and a network. A recorded reply makes tests and offline demos repeatable, and it is labelled as a replay so it is never passed off as live.

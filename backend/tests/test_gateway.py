@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from app.ai.adapters import DEFAULT_REPLAY_FIXTURE, ReplayAdapter
+from app.ai.adapters import DEFAULT_REPLAY_DIR, ReplayAdapter
 from app.ai.gateway import MODE_ENV_VAR, extract_duties, get_adapter
 from app.ai.prompts import SYSTEM_PROMPT, build_prompts
 from app.ai.schemas import GatewayError, JdLine, Turn
@@ -218,11 +218,19 @@ def test_user_prompt_lists_job_description_ids_and_both_speakers():
 def test_prompt_and_fixture_use_neutral_wording():
     # AGENTS.md rule 11: no gendered pronouns in prompts, fixtures or messages.
     gendered = re.compile(r"\b(she|her|hers|he|him|his)\b", re.IGNORECASE)
-    texts = [SYSTEM_PROMPT, DEFAULT_REPLAY_FIXTURE.read_text(encoding="utf-8")]
+    texts = [SYSTEM_PROMPT] + [path.read_text(encoding="utf-8") for path in replay_fixture_files()]
     for text in texts:
         assert not gendered.search(text)
 
 
 def test_fixture_has_no_reason_field():
-    # Rule 5, checked on the recorded data itself.
-    assert '"reason"' not in DEFAULT_REPLAY_FIXTURE.read_text(encoding="utf-8")
+    # Rule 5, checked on the recorded data itself, in every fixture file.
+    for path in replay_fixture_files():
+        assert '"reason"' not in path.read_text(encoding="utf-8")
+
+
+def replay_fixture_files():
+    """Every recorded-reply file in the replay folder, so a new fixture is checked automatically."""
+    files = sorted(DEFAULT_REPLAY_DIR.glob("*.json"))
+    assert files, "the replay folder should not be empty"
+    return files

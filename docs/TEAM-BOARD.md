@@ -53,6 +53,7 @@ Target: the 10 to 15% progress presentation on **Thursday 26 November 2026**. ID
 | T5 | Interview route: employee reply goes through the gateway, the rules, then SQLite; one audit event on confirm | Maruf | In review (PR for T5; replay mode) | T1, T3, T4 | `POST /api/cases/{id}/interview/reply` | |
 | T6 | Frontend interview screen: reply box, duties with evidence labels, confirm and dismiss | Tonni | Not started | T2, T5 (stub until merged) | The employee MAP screen | |
 | T7 | First three synthetic cases with answer keys | Nazha | Done (merged, PR #24) | nothing | `eval/cases/` (English, Banglish, Bangla) + `eval/loader.py` & tests | branch `feature/t7-synthetic-cases` |
+| T8 | Replay fixtures for the three synthetic cases and a gateway check against their answer keys | Mahadi | In review | T3, T7 | Replay replies for the English, Banglish and Bangla cases in `eval/cases/`; the default replay adapter reads every file in `backend/app/ai/fixtures/replay/` | Issue #30, branch `feature/30-replay-cases` |
 | T9 | Selenium end-to-end browser test suite for sign-in, Role Map view, 403 enforcement, and sign-out | Nazha | In review (branch `feature/selenium-e2e`; 5 browser tests pass) | T1, T2 | `e2e/conftest.py` & `e2e/test_user_flows.py` (`python -m pytest e2e -v`) | branch `feature/selenium-e2e` |
 
 When a row needs more than the Thursday scope, add it below with the next free ID.
@@ -108,6 +109,7 @@ Append only; newest at the bottom. One line each: date, who to who, what is now 
 | 2026-11-26 | Maruf | Nazha | T5 calls your R1 on every "said" duty (a failed quote downgrades it to "suggested") and R2 for `fact_count`. Your two ideas for R1 (ignore case, minimum length) would change what the route accepts; please tell me the numbers you agree with Mahadi before you change it. |
 
 | 2026-11-28 | Nazha | Maruf, Mahadi | Hardened R1 (`check_quote` in `backend/app/rules/evidence.py`) with `.casefold()` and `MIN_QUOTE_WORDS = 3` plus two unit tests in `backend/tests/test_evidence.py` (82 tests pass). |
+| 2026-11-30 | Mahadi | Maruf, Nazha | T8 is in review (Issue #30). In replay mode the gateway now answers all three cases in `eval/cases/` as well as the Banglish demo sentence. The recorded quotes pass Nazha's R1 with the 3-word minimum. The replies are written from the answer keys, so they test the plumbing, not model accuracy. If a case in `eval/` changes, its entry in `synthetic_cases.json` must change too. Local setup was refreshed after PR #32 (Maruf's request). |
 
 ## Known conflicts and open questions
 
